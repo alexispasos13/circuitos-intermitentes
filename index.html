@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Circuitos Intermitentes</title>
+<meta name="description" content="Circuitos de entrenamiento intermitente con video y ficha técnica de cada ejercicio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: hoja de entrenamiento — selector, temporizador con el circuito completo a la vista, luego 3 estaciones con fichas técnicas y video */
+:root{
+  --bg:#F1F4F7; --surface:#FFFFFF; --ink:#14202B; --ink-2:#56646F; --line:#D6DDE3;
+  --accent:#1F5F8B; --accent-soft:#E3EDF5; --work:#C94F16; --work-soft:#FBEADF; --rest:#2B7A5F; --rest-soft:#E0F1EA;
+  --warn:#B4361F;
+  --q-f:#1F5F8B; --q-p:#C94F16; --q-c:#7A4FA8; --q-pl:#2B7A5F;
+  --font-d:'Barlow Condensed','Arial Narrow',Arial,sans-serif;
+  --font-b:'Barlow','Segoe UI',Helvetica,Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0E151B; --surface:#16212A; --ink:#E5EBF0; --ink-2:#9AA8B3; --line:#2A3743;
+  --accent:#6EA7D4; --accent-soft:#1B2D3C; --work:#F0793C; --work-soft:#3A2418; --rest:#52B690; --rest-soft:#15302A;
+  --warn:#F08A72; --q-f:#6EA7D4; --q-p:#F0793C; --q-c:#B592DE; --q-pl:#52B690; color-scheme:dark}}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:15px;line-height:1.5}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--font-d);text-wrap:balance;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(34px,6vw,52px);line-height:1;font-weight:800;text-transform:uppercase}
+h2{font-size:26px;font-weight:700;text-transform:uppercase}
+h3{font-size:22px;font-weight:700;line-height:1.1}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.lead{color:var(--ink-2);max-width:66ch;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-variant-numeric:tabular-nums}
+.chip.w{background:var(--work-soft);color:var(--work)}
+.chip.r{background:var(--rest-soft);color:var(--rest)}
+
+/* calidades */
+.q{display:inline-block;font:700 11px/1 var(--font-b);letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:5px;color:#fff}
+.q-f{background:var(--q-f)} .q-p{background:var(--q-p)} .q-c{background:var(--q-c)} .q-pl{background:var(--q-pl)}
+@media (prefers-color-scheme: dark){.q{color:#0E151B}}
+
+/* temporizador */
+.timer{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.tmain{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.stage{background:var(--accent-soft);display:flex;align-items:center;justify-content:center;padding:16px;transition:background .3s}
+.timer[data-k="work"] .stage{background:var(--work-soft)}
+.timer[data-k="rest"] .stage{background:var(--rest-soft)}
+.stagebox{width:100%;max-width:460px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
+.stagebox img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;background:var(--line)}
+.stagebox .big{font-family:var(--font-d);font-size:32px;font-weight:800;text-transform:uppercase;line-height:1}
+.tinfo{padding:20px 22px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.phase{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.timer[data-k="work"] .phase{color:var(--work)}
+.timer[data-k="rest"] .phase{color:var(--rest)}
+.clock{font-family:var(--font-d);font-weight:800;font-size:clamp(64px,12vw,100px);line-height:.9;font-variant-numeric:tabular-nums}
+.timer[data-k="work"] .clock{color:var(--work)}
+.timer[data-k="rest"] .clock{color:var(--rest)}
+.exname{font-family:var(--font-d);font-size:28px;font-weight:700;line-height:1.1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tcues{margin:0;padding-left:18px;font-size:14.5px}
+.tcues li{margin:2px 0}
+.next{color:var(--ink-2);font-size:14px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s linear}
+.totals{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.totals b{font-family:var(--font-d);font-size:22px;color:var(--ink);font-weight:700}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;max-width:100%}
+.seg button{border:0;background:transparent;color:var(--ink-2);font:600 13px/1.15 var(--font-b);padding:9px 11px;cursor:pointer;font-variant-numeric:tabular-nums}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 15px/1 var(--font-b);padding:12px 18px;border-radius:9px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* circuito completo a la vista */
+.board{border-top:1px solid var(--line);padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.st{display:flex;flex-direction:column;gap:6px;min-width:0}
+.st h4{margin:0;font:700 13px/1.2 var(--font-b);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.it{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;align-items:center;padding:5px;border-radius:9px;border:2px solid transparent}
+.it img{width:84px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block;background:var(--line)}
+.it div{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.it span{font-size:13.5px;line-height:1.2;font-weight:600}
+.it.now{border-color:var(--work);background:var(--work-soft)}
+.it.nx{border-color:var(--rest);border-style:dashed}
+.it.done{opacity:.55}
+
+/* secciones */
+.sec{display:flex;flex-direction:column;gap:14px}
+.sechead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px}
+.sechead p{margin:0;color:var(--ink-2);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.cbody{padding:12px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.ctop{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.num{font-family:var(--font-d);font-weight:800;font-size:16px;color:var(--accent)}
+.gear{font-size:13px;font-weight:600;color:var(--work)}
+.tech{display:flex;flex-direction:column;gap:8px;font-size:14px}
+.tech h5{margin:0 0 2px;font:600 11.5px/1.2 var(--font-b);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.tech h5.bad{color:var(--warn)}
+.tech h5.easy{color:var(--rest)}
+.tech p{margin:0}
+.tech ol,.tech ul{margin:0;padding-left:20px}
+.tech li{margin:2px 0}
+.vnote{font-size:12.5px;color:var(--ink-2)}
+.vid{position:relative;aspect-ratio:16/9;max-width:100%;background:#000;overflow:hidden}
+.vid button{all:unset;cursor:pointer;position:absolute;inset:0;display:block}
+.vid img{width:100%;height:100%;object-fit:cover;display:block}
+.vid .play{position:absolute;left:50%;top:50%;width:64px;height:44px;margin:-22px 0 0 -32px;border-radius:12px;background:rgba(201,79,22,.92);display:flex;align-items:center;justify-content:center}
+.vid .play::after{content:"";border-style:solid;border-width:10px 0 10px 17px;border-color:transparent transparent transparent #fff;margin-left:4px}
+.vid button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.plain{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.plain ul{margin:0;padding-left:18px}
+.plain li{margin:3px 0}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px 28px}
+.rules div{min-width:0}
+.rules strong{display:block;font-family:var(--font-d);font-size:18px;text-transform:uppercase}
+.rules span{color:var(--ink-2);font-size:14px}
+.order{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.order i{font-style:normal;color:var(--ink-2)}
+.band{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.band strong{font-family:var(--font-d);font-size:19px;text-transform:uppercase}
+.band span{color:var(--ink-2);font-size:14px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+.picks button{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 20px/1 var(--font-d);padding:10px 0;border-radius:9px;cursor:pointer;font-variant-numeric:tabular-nums}
+.picks button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);font-weight:600}
+footer{color:var(--ink-2);font-size:13px}
+
+@media (max-width:860px){.board{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){
+  .tmain{grid-template-columns:minmax(0,1fr)}
+  .seg button{padding:9px 8px}
+}
+@media (prefers-reduced-motion: reduce){.bar i,.stage{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Entrenamiento intermitente · Bajar de peso</div>
+    <h1>Circuitos Intermitentes</h1>
+    <p class="lead">11 circuitos de 12 ejercicios: 10 segundos de trabajo de calidad y pausa de 1 a 3 veces ese tiempo. Cada circuito tiene 3 estaciones (antigravitatoria, empuje y tracción) y en cada una se trabaja fuerza, potencia, coordinación y pliometría, en ese orden. Pensado para 3 × 5 m, 2 mancuernas de 8 kg y una colchoneta.</p>
+    <div class="chips">
+      <span class="chip w">10" trabajo</span>
+      <span class="chip r">Pausa 30" · 20" · 10"</span>
+      <span class="chip">3 estaciones × 4 ejercicios</span>
+      <span class="chip">20 a 24 min</span>
+    </div>
+  </header>
+
+  <section class="sec">
+    <div class="sechead"><h2>Cómo se trabaja</h2></div>
+    <div class="plain rules">
+      <div><strong>Orden de intensidad</strong><span>En cada estación: primero fuerza, después los 3 dinámicos.</span>
+        <div class="order"><span class="q q-f">Fuerza</span><i>→</i><span class="q q-p">Potencia</span><i>→</i><span class="q q-c">Coordinación</span><i>→</i><span class="q q-pl">Pliometría</span></div></div>
+      <div><strong>Calidad en 10 segundos</strong><span>Máxima velocidad con buena técnica. Si la postura se rompe, se frena antes de los 10".</span></div>
+      <div><strong>Saltos bajos y suaves</strong><span>Pocos centímetros alcanzan. Caer en la punta del pie, con rodillas flexionadas y sin ruido.</span></div>
+      <div><strong>Respiración</strong><span>Soltar el aire en el esfuerzo. Nunca aguantar la respiración.</span></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-label="Elegir circuito">
+    <div class="sechead"><h2 id="cTitle">Circuito 1</h2><p>Rotá en orden: uno distinto por sesión</p></div>
+    <div class="picks" id="picks"></div>
+  </section>
+
+  <section class="timer" id="timer" data-k="idle" aria-label="Temporizador de la sesión">
+    <div class="tmain">
+      <div class="stage"><div class="stagebox" id="stageBox"></div></div>
+      <div class="tinfo">
+        <div class="phase" id="tPhase">Listo para empezar</div>
+        <div class="clock" id="tClock">05:00</div>
+        <div class="exname" id="tName">Entrada en calor</div>
+        <ul class="tcues" id="tCues"></ul>
+        <div class="next" id="tNext"></div>
+        <div class="bar" aria-hidden="true"><i id="tBar"></i></div>
+        <div class="totals"><span>Tiempo total <b id="tEl">00:00</b></span><span>Restan <b id="tRem">00:00</b></span><span>Sesión <b id="tTot">00:00</b></span></div>
+        <div class="ctrl">
+          <div class="seg" role="group" aria-label="Etapa">
+            <button data-r="30" aria-pressed="true">Sem 1-2 · 30" · 2 vueltas</button>
+            <button data-r="20" aria-pressed="false">Sem 3-4 · 20" · 2 vueltas</button>
+            <button data-r="10" aria-pressed="false">Sem 5+ · 10" · 3 vueltas</button>
+          </div>
+        </div>
+        <div class="ctrl">
+          <button class="btn primary" id="tStart">Iniciar</button>
+          <button class="btn" id="tSkip">Saltar</button>
+          <button class="btn" id="tReset">Reiniciar</button>
+        </div>
+      </div>
+    </div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section class="sec">
+    <div class="sechead"><h2>Entrada en calor · 5 min</h2></div>
+    <div class="plain"><ul>
+      <li><b>1 min</b> · Movilidad: círculos de tobillos, cadera, hombros y cuello.</li>
+      <li><b>1 min</b> · Marcha en el lugar que va subiendo a skipping suave.</li>
+      <li><b>1 min</b> · 10 sentadillas lentas sin peso + 8 flexiones con rodillas apoyadas.</li>
+      <li><b>2 min</b> · Zona media: plancha 20", plancha lateral 15" de cada lado, bicho muerto 20", puente de glúteos 20" (con 10" de pausa entre cada uno).</li>
+    </ul></div>
+  </section>
+
+  <div id="stations" style="display:flex;flex-direction:column;gap:28px"></div>
+
+  <div class="band"><strong>Entre vueltas · 1 min 30"</strong><span>Caminar, respirar tranquilo y tomar agua. Después se repite el circuito desde la estación 1.</span></div>
+
+  <section class="sec">
+    <div class="sechead"><h2>Vuelta a la calma · 2 min</h2></div>
+    <div class="plain"><ul>
+      <li>Caminar 1 minuto bajando el ritmo.</li>
+      <li>Estirar cuádriceps, parte de atrás del muslo, espalda y pecho (15" cada uno).</li>
+    </ul></div>
+  </section>
+
+  <section class="sec">
+    <div class="sechead"><h2>Progresión</h2><p>Trabajo siempre de 10 segundos</p></div>
+    <div class="plain tablewrap"><table>
+      <thead><tr><th>Semanas</th><th>Trabajo / pausa</th><th>Relación</th><th>Vueltas</th><th>Duración</th></tr></thead>
+      <tbody>
+        <tr><td>1 y 2</td><td>10" / 30"</td><td>1:3</td><td>2</td><td>24 min</td></tr>
+        <tr><td>3 y 4</td><td>10" / 20"</td><td>1:2</td><td>2</td><td>20 min</td></tr>
+        <tr><td>5 en adelante</td><td>10" / 10"</td><td>1:1</td><td>3</td><td>22 min</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <footer>Basado en el método de circuito intermitente de Horacio Anselmi. Los videos son de YouTube y pertenecen a sus autores.</footer>
+</div>
+
+<script>
+(function(){
+const Q={F:['Fuerza','q-f'],P:['Potencia','q-p'],C:['Coordinación','q-c'],PL:['Pliometría','q-pl']};
+const LIB={
+ goblet:{n:'Sentadilla goblet',v:'5HHITKuLxUs',gear:'1 mancuerna al pecho',
+  pos:'Pies al ancho de hombros, puntas apenas hacia afuera. Mancuerna vertical pegada al pecho, tomada por una punta con las dos manos.',
+  ej:['Llevá la cadera hacia atrás y abajo, como para sentarte.','Bajá hasta que los muslos queden paralelos al piso (o lo que permita la espalda recta).','Subí rápido empujando el piso con todo el pie.'],
+  clave:['Pecho alto y espalda recta en todo el recorrido.','Rodillas siguen la línea de la punta de los pies.','Talones siempre apoyados.'],
+  err:['Rodillas que se van hacia adentro al subir.','Levantar los talones o redondear la espalda abajo.'],facil:'Sin mancuerna y bajando menos.'},
+ sq2:{n:'Sentadilla con 2 mancuernas',v:'6znc0D40I9s',gear:'2 mancuernas a los lados',
+  pos:'Pies al ancho de hombros. Una mancuerna en cada mano, brazos estirados al costado del cuerpo.',
+  ej:['Bajá llevando la cadera atrás, con los brazos colgando quietos.','Llegá a muslos paralelos al piso.','Subí rápido hasta estirar la cadera.'],
+  clave:['Mirada al frente y pecho alto.','Peso repartido en todo el pie.','Los brazos no tiran: solo sostienen.'],
+  err:['Inclinar demasiado el tronco hacia adelante.','Rebotar abajo sin control.'],facil:'Una sola mancuerna al pecho (goblet).'},
+ sumo:{n:'Sentadilla sumo',v:'fluAJnTl-xE',gear:'1 mancuerna colgando entre las piernas',
+  pos:'Pies bien abiertos (más que los hombros), puntas hacia afuera a 45°. Mancuerna colgando al medio con las dos manos.',
+  ej:['Bajá recto, abriendo las rodillas hacia afuera.','La mancuerna baja vertical, cerca del piso sin tocarlo.','Subí apretando glúteos.'],
+  clave:['Tronco más vertical que en la sentadilla común.','Rodillas empujando hacia afuera, en la línea de los pies.'],
+  err:['Rodillas que se cierran.','Redondear la espalda para llegar más abajo.'],facil:'Bajar menos o sin peso.'},
+ rdl:{n:'Peso muerto rumano',v:'uHjmzu_JRXk',gear:'2 mancuernas al frente de los muslos',
+  pos:'De pie, pies al ancho de cadera. Mancuernas al frente de los muslos, rodillas apenas flexionadas.',
+  ej:['Llevá la cadera hacia atrás, como cerrando un cajón con la cola.','Bajá las mancuernas pegadas a las piernas hasta debajo de las rodillas.','Volvé empujando la cadera adelante y apretando glúteos.'],
+  clave:['Espalda recta siempre: el movimiento es de cadera, no de cintura.','Las rodillas casi no cambian de ángulo.','Se siente estiramiento atrás del muslo.'],
+  err:['Redondear la espalda.','Convertirlo en sentadilla doblando mucho las rodillas.'],facil:'Bajar solo hasta las rodillas.'},
+ rlunge:{n:'Zancada hacia atrás',v:'IpSouV9cPxQ',gear:'2 mancuernas a los lados',
+  pos:'De pie, pies al ancho de cadera, mancuernas al costado.',
+  ej:['Dá un paso largo hacia atrás apoyando la punta del pie.','Bajá hasta que la rodilla de atrás quede cerca del piso.','Volvé empujando con el talón de la pierna de adelante. Alterná.'],
+  clave:['Tronco derecho.','Rodilla de adelante encima del tobillo.','Las dos rodillas a 90° abajo.'],
+  err:['Paso corto: carga la rodilla de adelante.','Golpear la rodilla de atrás contra el piso.'],facil:'Sin mancuernas y bajando menos.'},
+ flunge:{n:'Zancada hacia adelante',v:'QcHiUnoI9ss',gear:'2 mancuernas a los lados',
+  pos:'De pie, pies al ancho de cadera, mancuernas al costado.',
+  ej:['Dá un paso largo hacia adelante y apoyá el talón.','Bajá recto hasta que la rodilla de atrás quede cerca del piso.','Empujá fuerte con el pie de adelante para volver. Alterná.'],
+  clave:['Frená la caída con la pierna de adelante, sin golpe.','Tronco derecho y abdomen firme.'],
+  err:['Que la rodilla de adelante pase mucho la punta del pie.','Pisar en línea: dejá ancho de cadera entre los pies.'],facil:'Hacer la zancada hacia atrás, que es más estable.'},
+ swing:{n:'Swing con mancuerna',v:'OefFdfGFZqU',gear:'1 mancuerna con las dos manos',
+  pos:'Pies un poco más abiertos que los hombros. Mancuerna tomada por una punta con las dos manos, brazos estirados.',
+  ej:['Llevá la cadera atrás y pasá la mancuerna entre las piernas.','Extendé la cadera de forma explosiva, apretando glúteos.','La mancuerna sube sola hasta la altura del pecho y vuelve a bajar.'],
+  clave:['La fuerza sale de la cadera: los brazos solo acompañan.','Espalda recta al bajar.','Arriba: cuerpo derecho, sin echarse atrás.'],
+  err:['Levantar la mancuerna con brazos y hombros.','Hacer sentadilla en vez de llevar la cadera atrás.'],facil:'Practicar primero el peso muerto rumano.'},
+ kdrive:{n:'Zancada atrás con impulso de rodilla',v:'w0TpUGA4mSQ',gear:'Sin peso',
+  pos:'De pie, pies al ancho de cadera, brazos listos para acompañar como al correr.',
+  ej:['Dá un paso atrás y bajá a zancada.','Desde abajo, empujá fuerte con la pierna de adelante.','Subí llevando la rodilla de atrás arriba, al frente, de forma explosiva. Cambiá de pierna en cada vuelta.'],
+  clave:['La subida es rápida y la bajada controlada.','Tronco derecho al llevar la rodilla arriba.'],
+  err:['Perder el equilibrio por apurarse: primero estable, después rápido.','Inclinar el tronco atrás.'],facil:'Zancada atrás normal, subiendo rápido sin elevar la rodilla.'},
+ skip:{n:'Skipping con braceo',v:'f9Zc7934GQ0',gear:'Sin material',
+  pos:'De pie, tronco derecho, brazos flexionados a 90°.',
+  ej:['Elevá una rodilla a media altura y bajala rápido.','Alterná las piernas lo más rápido posible.','Los brazos acompañan en forma opuesta a las piernas.'],
+  clave:['Apoyo en la punta de los pies, nunca de talón.','Tronco quieto, sin echarse atrás.'],
+  err:['Ir hacia atrás con el tronco.','Pisar fuerte y ruidoso.'],facil:'Marcha rápida en el lugar.'},
+ jacks:{n:'Saltos de tijera',v:'CcSADh4EbXc',gear:'Sin material',
+  pos:'De pie, pies juntos, brazos al costado del cuerpo.',
+  ej:['Saltá abriendo las piernas y subiendo los brazos por el costado.','Saltá de nuevo cerrando piernas y bajando brazos.','Ritmo rápido y coordinado.'],
+  clave:['Piernas y brazos llegan juntos a cada posición.','Rebote en la punta de los pies, rodillas sueltas.'],
+  err:['Caer con las piernas rígidas.','Brazos y piernas descoordinados.'],facil:'Sin salto: abrir una pierna al costado alternando, con los brazos.'},
+ taloneo:{n:'Talones a la cola',v:'58PJXVMv02E',gear:'Sin material',
+  pos:'De pie, tronco derecho, brazos flexionados como al correr.',
+  ej:['Llevá un talón hacia la cola, rápido.','Alterná las piernas como trotando en el lugar.','Los brazos acompañan el ritmo.'],
+  clave:['Rodillas apuntando al piso, no hacia adelante.','Apoyo en la punta de los pies.'],
+  err:['Inclinar el tronco hacia adelante.','Pisar con todo el pie y hacer ruido.'],facil:'Más lento, caminando en el lugar.'},
+ jsq:{n:'Sentadilla con salto bajo',v:'BH9MwzEPJqQ',gear:'Sin peso',
+  pos:'Pies al ancho de hombros, brazos adelante o al pecho.',
+  ej:['Bajá a media sentadilla (no tan profunda).','Saltá hacia arriba estirando todo el cuerpo.','Caé suave en la punta del pie y bajá directo a la siguiente.'],
+  clave:['Salto bajo: pocos centímetros alcanzan.','Caída silenciosa, rodillas flexionadas.','Rodillas alineadas con los pies al caer.'],
+  err:['Caer con las piernas rectas o sobre los talones.','Rodillas que se cierran al aterrizar.'],facil:'Sentadilla rápida subiendo en puntas de pie, sin despegar.'},
+ pogo:{n:'Saltos de tobillo',v:'zKqcL6HSTE4',gear:'Sin material',
+  pos:'De pie, pies al ancho de cadera, rodillas casi estiradas.',
+  ej:['Saltá rebotando solo con los tobillos.','Contacto con el piso muy corto, como un resorte.','Saltos chicos y rápidos.'],
+  clave:['Rodillas casi quietas: el trabajo es del tobillo.','Siempre en la punta del pie.'],
+  err:['Doblar mucho las rodillas.','Apoyar los talones entre salto y salto.'],facil:'Elevaciones rápidas de talones sin despegar.'},
+ fbjump:{n:'Saltos adelante y atrás',v:'fZHvBZxJy3E',gear:'Sin material',
+  pos:'Pies juntos o al ancho de cadera, rodillas semiflexionadas. Imaginá una línea en el piso.',
+  ej:['Saltá hacia adelante pasando la línea.','Saltá hacia atrás volviendo al lugar.','Saltos cortos, rápidos y continuos.'],
+  clave:['Distancia corta: 20 a 30 cm alcanzan.','Caída suave en la punta del pie.'],
+  err:['Saltos largos que hacen perder el ritmo.','Caer sobre los talones.'],facil:'Pasos rápidos adelante y atrás, sin salto.'},
+ latjump:{n:'Saltos laterales',v:'t5sElAKNq6g',gear:'Sin material',
+  pos:'Pies juntos, rodillas semiflexionadas. Imaginá una línea al costado.',
+  ej:['Saltá de costado pasando la línea.','Saltá de vuelta al otro lado.','Continuo y rápido, con poca altura.'],
+  clave:['Caída en la punta del pie, rodillas flexionadas.','Tronco quieto y mirada al frente.'],
+  err:['Saltar demasiado lejos.','Que las rodillas se vayan hacia adentro al caer.'],facil:'Pasos laterales rápidos, sin salto.'},
+ skater:{n:'Salto del patinador',v:'8fAogMVW-to',gear:'Sin material',
+  pos:'Apoyado en una pierna, la otra cruzada atrás, cadera un poco flexionada.',
+  ej:['Saltá de costado hacia la otra pierna.','Caé en una sola pierna y frená.','La otra pierna cruza atrás y repetís hacia el otro lado.'],
+  clave:['Salto corto y caída controlada.','Rodilla de apoyo alineada con el pie.'],
+  err:['Saltar lejos y perder el equilibrio.','Caer con la rodilla hacia adentro.'],facil:'Paso lateral largo en vez de salto, apoyando el otro pie.'},
+ push:{n:'Flexiones de brazos',v:'e_EKkqoHxns',gear:'En la colchoneta',
+  pos:'Manos apoyadas un poco más abiertas que los hombros. Cuerpo en línea recta de cabeza a talones (o a rodillas).',
+  ej:['Bajá el pecho doblando los codos hasta quedar cerca del piso.','Empujá fuerte hasta estirar los brazos.','Mantené la línea del cuerpo todo el tiempo.'],
+  clave:['Codos a 45° del cuerpo, no abiertos en cruz.','Abdomen y glúteos apretados: la cadera no cae.'],
+  err:['Cadera caída o muy levantada.','Bajar solo la cabeza.'],facil:'Con las rodillas apoyadas en la colchoneta.'},
+ fpress:{n:'Press de pecho en el piso',v:'fXgXwfosyhk',gear:'2 mancuernas · colchoneta',
+  pos:'Boca arriba, rodillas flexionadas y pies apoyados. Mancuernas a los costados del pecho, codos apoyados en el piso.',
+  ej:['Empujá las mancuernas hacia arriba hasta estirar los brazos.','Arriba quedan sobre el pecho, sin chocarlas.','Bajá controlado hasta apoyar apenas los codos.'],
+  clave:['Muñecas firmes y rectas.','Codos a 45° del cuerpo.'],
+  err:['Dejar caer los codos de golpe.','Arquear la espalda para empujar.'],facil:'Una mancuerna con las dos manos.'},
+ press:{n:'Press de hombros',v:'mbIhJZ2Sbcc',gear:'2 mancuernas',
+  pos:'De pie, pies al ancho de cadera, rodillas sueltas. Mancuernas a la altura de los hombros.',
+  ej:['Empujá las mancuernas hacia arriba hasta estirar los brazos.','Arriba quedan sobre la cabeza, un poco juntas.','Bajá controlado hasta los hombros.'],
+  clave:['Abdomen y glúteos firmes.','No arquear la zona lumbar.'],
+  err:['Echar el tronco hacia atrás para empujar.','Bajar de golpe.'],facil:'Una mancuerna por vez.'},
+ pushpress:{n:'Empuje de hombros con piernas',v:'K5koyACAy4I',gear:'2 mancuernas',
+  pos:'De pie, pies al ancho de cadera. Mancuernas apoyadas en los hombros.',
+  ej:['Flexioná apenas las rodillas (un cuarto de sentadilla).','Estirá las piernas de golpe y usá ese impulso para subir las mancuernas.','Terminá con los brazos estirados arriba y bajá controlado a los hombros.'],
+  clave:['El impulso sale de las piernas: los brazos terminan el movimiento.','Flexión de rodillas corta y rápida.'],
+  err:['Bajar mucho, como sentadilla (eso es el thruster).','Arquear la espalda arriba.'],facil:'Una sola mancuerna con las dos manos.'},
+ thr:{n:'Thruster',v:'19pK_ATHhDA',gear:'2 mancuernas',
+  pos:'Pies al ancho de hombros. Mancuernas apoyadas en los hombros.',
+  ej:['Bajá a sentadilla con las mancuernas en los hombros.','Subí rápido y usá ese impulso para empujar las mancuernas arriba.','Bajá las mancuernas a los hombros mientras bajás a la siguiente sentadilla.'],
+  clave:['Un solo movimiento continuo: piernas y brazos coordinados.','Codos al frente en la sentadilla.'],
+  err:['Hacer dos ejercicios separados.','Arquear la espalda arriba.'],facil:'Una sola mancuerna con las dos manos.'},
+ mc:{n:'Escaladores',v:'XWlDAy4_Dvw',gear:'Colchoneta',
+  pos:'Plancha alta: manos debajo de los hombros, cuerpo recto.',
+  ej:['Llevá una rodilla hacia el pecho.','Volvela atrás mientras traés la otra.','Alterná rápido, como si corrieras.'],
+  clave:['Hombros encima de las manos.','Cadera a la altura del cuerpo.'],
+  err:['Subir la cola para que sea más fácil.','Apoyar todo el peso hacia atrás.'],facil:'Más lento, apoyando el pie de a uno.'},
+ taps:{n:'Plancha con toque de hombros',v:'jhS66I0TwTQ',gear:'Colchoneta',
+  pos:'Plancha alta, manos debajo de los hombros, pies un poco separados.',
+  ej:['Levantá una mano y tocá el hombro contrario.','Volvé a apoyarla y hacé lo mismo con la otra.','Alterná rápido sin mover la cadera.'],
+  clave:['La cadera no se balancea de lado a lado.','Abdomen y glúteos apretados.'],
+  err:['Girar la cadera en cada toque.','Pies muy juntos (se pierde estabilidad).'],facil:'Con las rodillas apoyadas.'},
+ punch:{n:'Golpes al frente',v:'HDI4cWnlwN4',gear:'Sin material',
+  pos:'Piernas semiflexionadas, un pie un poco adelante. Puños a la altura de la cara.',
+  ej:['Lanzá un golpe recto al frente estirando el brazo.','Volvé el puño a la cara mientras sale el otro.','Golpes rápidos y continuos.'],
+  clave:['El golpe sale con un pequeño giro de cadera y pie.','Abdomen firme.'],
+  err:['Bajar la guardia entre golpes.','Trabar el codo al estirar del todo.'],facil:'Golpes más lentos marcando la técnica.'},
+ burp:{n:'Burpee con salto bajo',v:'xVi180VAjpA',gear:'Colchoneta',
+  pos:'De pie, pies al ancho de hombros.',
+  ej:['Agachate y apoyá las manos en la colchoneta.','Llevá los pies atrás (de a uno o juntos) hasta quedar en plancha.','Volvé los pies a las manos, parate y hacé un salto bajo con brazos arriba.'],
+  clave:['En la plancha el cuerpo queda recto.','Caída del salto suave, en puntas.'],
+  err:['Dejar caer la cadera en la plancha.','Arquear la espalda al volver.'],facil:'Sin salto final, y los pies atrás de a uno.'},
+ row:{n:'Remo inclinado',v:'5QRKfTbL-Dk',gear:'2 mancuernas',
+  pos:'Rodillas apenas flexionadas, cadera atrás y tronco inclinado unos 45°. Mancuernas colgando debajo de los hombros.',
+  ej:['Llevá los codos hacia atrás, pegados al cuerpo.','Subí las mancuernas hasta la cintura y juntá los omóplatos.','Bajá controlado hasta estirar los brazos.'],
+  clave:['Espalda recta y quieta todo el tiempo.','Mirada al piso, un poco adelante.'],
+  err:['Redondear la espalda.','Tirar con impulso del tronco.'],facil:'Remo a una mano con apoyo en el muslo.'},
+ row1:{n:'Remo a una mano',v:'Vvnw0EYAlgc',gear:'1 mancuerna · mano libre en el muslo',
+  pos:'Pierna izquierda adelante flexionada, derecha atrás. Mano izquierda apoyada en el muslo de adelante, tronco inclinado. Mancuerna en la mano derecha.',
+  ej:['Llevá el codo hacia atrás y arriba, pegado al cuerpo.','La mancuerna llega a la cintura.','Bajá controlado. Cambiá de lado en cada vuelta.'],
+  clave:['Espalda recta, sin girar el tronco.','El apoyo en el muslo descarga la zona lumbar.'],
+  err:['Girar el pecho hacia arriba al subir.','Subir el hombro hacia la oreja.'],facil:'Menos recorrido y más lento.'},
+ pull:{n:'Pullover en el piso',v:'u_l8IqKn4HY',gear:'1 mancuerna con las dos manos · colchoneta',
+  pos:'Boca arriba, rodillas flexionadas. Mancuerna tomada con las dos manos arriba del pecho, brazos casi estirados.',
+  ej:['Llevá la mancuerna por detrás de la cabeza en arco.','Bajá hasta que roce el piso o hasta donde sea cómodo.','Volvé con el mismo arco hasta arriba del pecho.'],
+  clave:['Codos apenas flexionados y fijos.','Zona lumbar apoyada en la colchoneta.'],
+  err:['Arquear la espalda al bajar.','Doblar y estirar los codos.'],facil:'Menos recorrido.'},
+ clean:{n:'Cargada con mancuernas',v:'Wq-4jyPF1MM',gear:'2 mancuernas',
+  pos:'Pies al ancho de cadera. Mancuernas colgando, cadera atrás y rodillas flexionadas.',
+  ej:['Extendé cadera y piernas de forma explosiva.','Aprovechá el impulso para llevar las mancuernas a los hombros girando las muñecas.','Bajá controlado a la posición inicial.'],
+  clave:['La fuerza sale de piernas y cadera, no de los brazos.','Mancuernas cerca del cuerpo al subir.'],
+  err:['Subirlas con los bíceps.','Redondear la espalda abajo.'],facil:'Bajar solo hasta mitad de muslo.'},
+ hpull:{n:'Tirón alto explosivo',v:'XxGN5Lh5X2E',gear:'2 mancuernas',
+  pos:'Pies al ancho de cadera. Mancuernas al frente de los muslos, cadera un poco atrás.',
+  ej:['Extendé la cadera de forma explosiva.','Con ese impulso, tirá las mancuernas hacia arriba llevando los codos altos.','Las mancuernas llegan a la altura del pecho y bajan controladas.'],
+  clave:['Codos siempre más altos que las manos.','El impulso nace en la cadera.'],
+  err:['Tirar solo con los brazos.','Echar el tronco atrás.'],facil:'Remo al mentón lento, sin impulso.'},
+ shuffle:{n:'Desplazamiento lateral con toque al piso',v:'7UK2C_aD-GM',gear:'Sin material',
+  pos:'Piernas semiflexionadas, en posición de defensa, peso en la punta de los pies.',
+  ej:['Desplazate 2 o 3 pasos al costado sin cruzar los pies.','Bajá y tocá el piso con la mano.','Volvé hacia el otro lado y repetí.'],
+  clave:['Bajá flexionando las piernas, no la cintura.','Pasos cortos y rápidos.'],
+  err:['Cruzar los pies.','Redondear la espalda para tocar el piso.'],facil:'Sin tocar el piso, solo el desplazamiento.'},
+ chop:{n:'Leñador con mancuerna',v:'Fi_12zWkOCE',gear:'1 mancuerna con las dos manos',
+  pos:'Pies al ancho de hombros. Mancuerna con las dos manos al costado de la rodilla derecha, en media sentadilla.',
+  ej:['Subí la mancuerna en diagonal hasta arriba del hombro izquierdo.','Al mismo tiempo estirá las piernas y girá el pie derecho.','Volvé por la misma diagonal. Cambiá de lado en cada vuelta.'],
+  clave:['El giro sale de cadera y pies, no solo de la cintura.','Brazos casi estirados.'],
+  err:['Girar solo la columna con los pies quietos.','Redondear la espalda abajo.'],facil:'Sin peso o con menos recorrido.'}
+};
+const STN=[['Estación 1 · Antigravitatoria','Piernas y cadera'],['Estación 2 · Empuje','Pecho, hombros y brazos'],['Estación 3 · Tracción','Espalda']];
+const QK=['F','P','C','PL'];
+const CIRC=[
+ [['goblet','swing','skip','jsq'],['push','pushpress','mc','latjump'],['row','clean','shuffle','pogo']],
+ [['rlunge','kdrive','jacks','pogo'],['fpress','thr','taps','burp'],['row1','hpull','chop','skater']],
+ [['sq2','swing','taloneo','fbjump'],['press','pushpress','punch','latjump'],['pull','clean','shuffle','jsq']],
+ [['rdl','kdrive','skip','skater'],['push','thr','mc','pogo'],['row','hpull','chop','fbjump']],
+ [['sumo','swing','jacks','jsq'],['fpress','pushpress','taps','latjump'],['row1','clean','shuffle','burp']],
+ [['flunge','kdrive','skip','pogo'],['press','thr','punch','skater'],['pull','hpull','chop','fbjump']],
+ [['goblet','swing','taloneo','latjump'],['push','pushpress','taps','burp'],['row','clean','shuffle','jsq']],
+ [['rlunge','swing','jacks','fbjump'],['fpress','thr','mc','pogo'],['row1','hpull','chop','skater']],
+ [['sq2','kdrive','skip','jsq'],['press','pushpress','punch','latjump'],['pull','clean','shuffle','pogo']],
+ [['rdl','swing','taloneo','skater'],['push','thr','taps','fbjump'],['row','hpull','chop','burp']],
+ [['sumo','kdrive','jacks','pogo'],['fpress','pushpress','mc','latjump'],['row1','clean','shuffle','jsq']]
+];
+const ROUNDS={30:2,20:2,10:3};
+const thumb=id=>`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+const qtag=k=>`<span class="q ${Q[k][1]}">${Q[k][0]}</span>`;
+const $=id=>document.getElementById(id);
+let cur=0;
+try{const c=+localStorage.getItem('ci-circ');if(c>=0&&c<CIRC.length)cur=c;}catch(e){}
+function items(){const out=[];CIRC[cur].forEach((st,si)=>st.forEach((k,qi)=>out.push({k,ex:LIB[k],si,qi,q:QK[qi],code:`${si+1}.${qi+1}`})));return out;}
+
+function techHTML(t){
+  return `<div class="tech">
+    <div><h5>Posición inicial</h5><p>${t.pos}</p></div>
+    <div><h5>Ejecución</h5><ol>${t.ej.map(x=>`<li>${x}</li>`).join('')}</ol></div>
+    <div><h5>Puntos clave</h5><ul>${t.clave.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <div><h5 class="bad">Errores comunes</h5><ul>${t.err.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <div><h5 class="easy">Versión más fácil</h5><p>${t.facil}</p></div>
+  </div>`;
+}
+function buildStations(){
+  const host=$('stations');host.innerHTML='';
+  CIRC[cur].forEach((st,si)=>{
+    const sec=document.createElement('section');sec.className='sec';
+    sec.innerHTML=`<div class="sechead"><h2>${STN[si][0]}</h2><p>${STN[si][1]}</p></div><div class="grid"></div>`;
+    const g=sec.querySelector('.grid');
+    st.forEach((k,qi)=>{
+      const ex=LIB[k];const c=document.createElement('article');c.className='card';
+      c.innerHTML=`<div class="vid"><button type="button" aria-label="Ver video: ${ex.n}"><img src="${thumb(ex.v)}" alt="" loading="lazy"><span class="play"></span></button></div>
+      <div class="cbody"><div class="ctop"><span class="num">${si+1}.${qi+1}</span>${qtag(QK[qi])}</div><h3>${ex.n}</h3>
+      <div class="gear">${ex.gear}</div>${techHTML(ex)}
+      <div class="vnote">Video de YouTube · <a href="https://www.youtube.com/watch?v=${ex.v}" target="_blank" rel="noopener">abrir en YouTube</a></div></div>`;
+      c.querySelector('.vid button').addEventListener('click',e=>{
+        e.currentTarget.parentElement.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${ex.v}?autoplay=1&rel=0&playsinline=1" title="${ex.n}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+      });
+      g.appendChild(c);
+    });
+    host.appendChild(sec);
+  });
+}
+function buildBoard(){
+  $('board').innerHTML=CIRC[cur].map((st,si)=>`<div class="st"><h4>${STN[si][0]}</h4>${st.map((k,qi)=>{const ex=LIB[k];
+    return `<div class="it" data-n="${si*4+qi}"><img src="${thumb(ex.v)}" alt=""><div>${qtag(QK[qi])}<span>${ex.n}</span></div></div>`;}).join('')}</div>`).join('');
+}
+function buildAll(){buildStations();buildBoard();
+  $('cTitle').textContent='Circuito '+(cur+1);
+  document.querySelectorAll('#picks button').forEach((b,i)=>b.setAttribute('aria-pressed',i===cur?'true':'false'));}
+CIRC.forEach((c,i)=>{const b=document.createElement('button');b.textContent=i+1;b.setAttribute('aria-label','Circuito '+(i+1));
+  b.addEventListener('click',()=>{cur=i;try{localStorage.setItem('ci-circ',String(i));}catch(e){}buildAll();reset();});$('picks').appendChild(b);});
+
+/* temporizador */
+let rest=30;
+try{const s=localStorage.getItem('ci-rest');if(['30','20','10'].includes(s))rest=+s;}catch(e){}
+let phases=[],idx=0,remain=0,running=false,last=0,lastBeep=-1,ac=null,wake=null;
+function buildPhases(){
+  const list=items(),R=ROUNDS[rest];
+  const P=[{k:'warm',label:'Entrada en calor',name:'Entrada en calor',secs:300}];
+  for(let v=1;v<=R;v++){
+    list.forEach((it,i)=>{
+      P.push({k:'work',label:`Vuelta ${v}/${R} · ${it.code} · Trabajo`,name:it.ex.n,it,secs:10,n:i,v});
+      if(i<list.length-1)P.push({k:'rest',label:`Vuelta ${v}/${R} · Pausa`,name:'Pausa',it:list[i+1],secs:rest,n:i+1,v});
+    });
+    if(v<R)P.push({k:'pause',label:'Pausa entre vueltas',name:'Caminar y tomar agua',secs:90,n:0,v:v+1,it:list[0]});
+  }
+  P.push({k:'cool',label:'Vuelta a la calma',name:'Caminar y estirar',secs:120,n:-1});
+  return P;
+}
+const mmss=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return s>=60?mmss(s):String(s);};
+function nextName(i){for(let j=i+1;j<phases.length;j++){if(phases[j].k!=='rest')return phases[j].name;}return 'Fin';}
+function stageSet(p){
+  const b=$('stageBox');
+  if(!p){b.innerHTML='<div class="big">Sesión completa</div>';return;}
+  const big={work:'¡Ahora!',rest:'Preparate',pause:'Pausa',warm:'Entrada en calor',cool:'Vuelta a la calma'}[p.k];
+  b.innerHTML=(p.it&&p.k!=='cool'&&p.k!=='warm')?`<img src="${thumb(p.it.ex.v)}" alt=""><div class="big">${big}</div>`:`<div class="big">${big}</div>`;
+}
+function render(){
+  const p=phases[idx];
+  const tot=phases.reduce((a,q)=>a+q.secs,0);
+  if(!p){$('timer').dataset.k='idle';$('tPhase').textContent='Sesión completa';$('tClock').textContent='00:00';$('tName').textContent='¡Buen trabajo!';
+    $('tCues').innerHTML='';$('tNext').textContent='';$('tBar').style.width='100%';$('tEl').textContent=mmss(tot);$('tRem').textContent='00:00';$('tTot').textContent=mmss(tot);
+    document.querySelectorAll('#board .it').forEach(el=>{el.className='it done';});return;}
+  $('timer').dataset.k=p.k;
+  $('tPhase').textContent=running||remain<p.secs*1000?p.label:'Listo para empezar';
+  $('tClock').textContent=fmt(remain/1000);
+  const ex=p.it&&p.it.ex;
+  if(p.k==='work')$('tName').innerHTML=`${qtag(p.it.q)} ${ex.n}`;
+  else if(p.k==='rest'||p.k==='pause')$('tName').innerHTML=`<span>Prepará: ${ex.n}</span>`;
+  else $('tName').textContent=p.name;
+  $('tCues').innerHTML=(ex&&(p.k==='work'||p.k==='rest'||p.k==='pause'))?ex.clave.map(x=>`<li>${x}</li>`).join(''):'';
+  $('tNext').textContent=p.k==='rest'?'':'Siguiente: '+nextName(idx);
+  const done=phases.slice(0,idx).reduce((a,q)=>a+q.secs,0)+(p.secs-remain/1000);
+  $('tBar').style.width=(100*done/tot).toFixed(2)+'%';
+  $('tEl').textContent=mmss(done);$('tRem').textContent=mmss(tot-done);$('tTot').textContent=mmss(tot);
+  document.querySelectorAll('#board .it').forEach(el=>{const n=+el.dataset.n;
+    el.classList.toggle('now',p.k==='work'&&n===p.n);
+    el.classList.toggle('nx',(p.k==='rest'||p.k==='pause')&&n===p.n);
+    el.classList.toggle('done',p.k==='cool'||(p.n>=0&&n<p.n));});
+}
+function setPhase(i){
+  idx=i;const p=phases[idx];
+  if(!p){running=false;$('tStart').textContent='Iniciar';beep(523,.6);releaseWake();stageSet(null);render();return;}
+  remain=p.secs*1000;lastBeep=-1;stageSet(p);
+  if(running)beep(p.k==='work'?880:p.k==='rest'?440:660,p.k==='work'?.3:.2);
+  render();
+}
+function beep(f,d){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='sine';
+  g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.3,ac.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);
+  o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d+.05);}catch(e){}}
+async function getWake(){try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen');}catch(e){wake=null;}}
+function releaseWake(){try{wake&&wake.release();}catch(e){}wake=null;}
+function tick(){
+  if(!running)return;
+  const now=performance.now();remain-=now-last;last=now;
+  const sec=Math.ceil(remain/1000);
+  if(sec<=3&&sec>=1&&sec!==lastBeep&&phases[idx+1]&&phases[idx+1].k==='work'){lastBeep=sec;beep(660,.08);}
+  if(remain<=0)setPhase(idx+1);else render();
+}
+setInterval(tick,100);
+function reset(){running=false;phases=buildPhases();$('tStart').textContent='Iniciar';setPhase(0);$('tPhase').textContent='Listo para empezar';releaseWake();}
+$('tStart').addEventListener('click',()=>{
+  if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){ac=null;}}
+  if(ac&&ac.state==='suspended')ac.resume();
+  if(idx>=phases.length)reset();
+  running=!running;last=performance.now();
+  $('tStart').textContent=running?'Pausar':'Continuar';
+  if(running){getWake();if(remain===phases[idx].secs*1000)beep(660,.2);}else releaseWake();
+  render();
+});
+$('tSkip').addEventListener('click',()=>{if(idx<phases.length){last=performance.now();setPhase(idx+1);}});
+$('tReset').addEventListener('click',reset);
+document.querySelectorAll('.seg button').forEach(b=>{
+  b.setAttribute('aria-pressed',+b.dataset.r===rest?'true':'false');
+  b.addEventListener('click',()=>{rest=+b.dataset.r;try{localStorage.setItem('ci-rest',String(rest));}catch(e){}
+    document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));reset();});
+});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&running)getWake();});
+buildAll();reset();
+})();
+</script>
+</body>
+</html>
