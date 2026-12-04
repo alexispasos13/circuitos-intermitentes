@@ -182,10 +182,21 @@ footer{color:var(--ink-2);font-size:13px}
 .ht td.d{width:30px;height:38px}
 .ht td.d input{width:18px;height:18px;margin:0;accent-color:var(--rest);cursor:pointer;vertical-align:middle}
 .ht .tcol{background:var(--work-soft)!important}
+.ht td.goal{padding:0 8px}
+.ht td.goal input{width:54px;font:600 14px var(--font-b);padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);text-align:center;font-variant-numeric:tabular-nums}
+.pbar i{position:relative;overflow:visible!important}
+.pbar i s{border-radius:5px}
+.pbar i u{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px}
+.ht td.stc{padding:0 10px}
+.st{display:inline-block;font:700 12px/1 var(--font-b);padding:5px 8px;border-radius:999px;white-space:nowrap}
+.st0{color:var(--ink-2);background:transparent;font-weight:500}
+.st1{background:var(--work-soft);color:var(--work)}
+.st2{background:var(--rest-soft);color:var(--rest)}
+.st3{background:var(--rest);color:var(--surface)}
 .ht td.cnt{padding:0 10px;font-variant-numeric:tabular-nums;font-weight:600}
-.ht td.pct{padding:0 12px;min-width:150px}
+.ht td.pct{padding:0 12px;min-width:210px}
 .pbar{display:flex;align-items:center;gap:8px}
-.pbar i{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden;display:block;min-width:80px}
+.pbar i{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden;display:block;min-width:140px}
 .pbar i s{display:block;height:100%;text-decoration:none}
 .pbar b{width:38px;text-align:right;font-variant-numeric:tabular-nums}
 .ht td.del button{border:0;background:transparent;color:var(--ink-2);font-size:18px;cursor:pointer;padding:6px 10px}
@@ -260,7 +271,7 @@ footer{color:var(--ink-2);font-size:13px}
       <label class="btn" for="hImport" style="display:inline-block">Cargar copia</label>
       <input type="file" id="hImport" accept="application/json" hidden>
     </div>
-    <p class="note">Con la sesión iniciada, cada marca se guarda en la nube y aparece en todos tus aparatos. "Descargar copia" sirve como respaldo extra.</p>
+    <p class="note">En <b>Objetivo</b> ponés cuántos días querés cumplir cada hábito ese mes; la línea negra en la barra marca dónde está. El progreso sigue contando todos los días del mes, así ves si lo superás. Al pasar a un mes nuevo se copian los objetivos del anterior para que los vayas subiendo. Con la sesión iniciada, cada marca se guarda en la nube y aparece en todos tus aparatos. "Descargar copia" sirve como respaldo extra.</p>
   </section>
 </div>
 <div class="view" id="view-entrenamiento">
@@ -735,7 +746,8 @@ function month(y,m,create){
   const k=mkey(y,m);
   if(!DB.months[k]&&create){
     const prev=Object.keys(DB.months).filter(x=>x<k).sort().pop()||Object.keys(DB.months).sort().pop();
-    DB.months[k]={habits:prev?[...DB.months[prev].habits]:[],checks:{}};save();
+    const N=dim(y,m),pg=prev&&DB.months[prev].goals||{};const goals={};Object.keys(pg).forEach(id=>{if(pg[id])goals[id]=Math.min(pg[id],N);});
+    DB.months[k]={habits:prev?[...DB.months[prev].habits]:[],checks:{},goals};save();
   }
   return DB.months[k];
 }
@@ -749,19 +761,25 @@ function render(){
   const ids=mo.habits.filter(id=>DB.habits[id]);
   const cnt=id=>(mo.checks[id]||[]).filter(d=>d<=N).length;
   const has=(id,d)=>(mo.checks[id]||[]).includes(d);
+  if(!mo.goals)mo.goals={};
+  const goal=id=>mo.goals[id]?Math.min(mo.goals[id],N):0;
+  const stat=(c,g)=>!g?'<span class="st st0">Sin objetivo</span>':c>g?`<span class="st st3">Superado +${c-g}</span>`:c===g?'<span class="st st2">Cumplido ✓</span>':`<span class="st st1">Faltan ${g-c}</span>`;
   // tabla
   let h='<thead><tr><th class="stk" colspan="2" style="text-align:left;padding-left:10px">Hábito</th><th>Categoría</th>';
   for(let d=1;d<=N;d++){const w=new Date(Y,M,d).getDay();h+=`<th class="day${w===0||w===6?' we':''}${isCur&&d===td?' tcol':''}">${DOW[w]}<b>${d}</b></th>`;}
-  h+='<th>Completadas</th><th style="text-align:left;padding-left:12px">Progreso</th><th></th></tr></thead><tbody>';
+  h+='<th>Objetivo</th><th>Completadas</th><th style="text-align:left;padding-left:12px">Progreso del mes</th><th>Estado</th><th></th></tr></thead><tbody>';
   ids.forEach((id,i)=>{const H=DB.habits[id],c=cnt(id),p=c/N;
     h+=`<tr data-id="${id}"><td class="num stk">${i+1}</td><td class="name stk" style="left:34px"><input value="${esc(H.n)}" aria-label="Nombre del hábito ${i+1}" data-f="n"></td>
     <td class="cat"><select data-f="c" aria-label="Categoría">${CATS.map(x=>`<option${x===H.c?' selected':''}>${x}</option>`).join('')}</select></td>`;
     for(let d=1;d<=N;d++)h+=`<td class="d${isCur&&d===td?' tcol':''}"><input type="checkbox" data-d="${d}"${has(id,d)?' checked':''} aria-label="${esc(H.n)} día ${d}"></td>`;
-    h+=`<td class="cnt">${String(c).padStart(2,'0')}/${N}</td><td class="pct"><div class="pbar"><i><s style="width:${(p*100).toFixed(1)}%;background:${color(p)}"></s></i><b>${Math.round(p*100)}%</b></div></td>
+    const g=goal(id);
+    h+=`<td class="goal"><input type="number" min="0" max="${N}" value="${g||''}" placeholder="—" data-f="goal" aria-label="Objetivo de ${esc(H.n)} (días)"></td>
+    <td class="cnt">${String(c).padStart(2,'0')}/${N}</td><td class="pct"><div class="pbar"><i><s style="width:${(p*100).toFixed(1)}%;background:${color(p)}"></s>${g?`<u style="left:${(100*g/N).toFixed(1)}%" title="Objetivo: ${g} días"></u>`:''}</i><b>${Math.round(p*100)}%</b></div></td>
+    <td class="stc">${stat(c,g)}</td>
     <td class="del"><button data-del aria-label="Quitar hábito">×</button></td></tr>`;});
   h+='</tbody><tfoot><tr><td class="stk" colspan="2">Cumplidos por día</td><td></td>';
   for(let d=1;d<=N;d++){const n=ids.filter(id=>has(id,d)).length;h+=`<td class="${isCur&&d===td?'tcol':''}">${n||''}</td>`;}
-  h+='<td colspan="3"></td></tr></tfoot>';
+  h+='<td colspan="5"></td></tr></tfoot>';
   $('hTable').innerHTML=h;
   // kpis
   const tot=ids.reduce((a,id)=>a+cnt(id),0),poss=ids.length*N;
@@ -769,7 +787,9 @@ function render(){
   let streak=0;
   if(isCur){for(let d=td;d>=1;d--){if(ids.length&&ids.some(id=>has(id,d)))streak++;else if(d===td)continue;else break;}}
   const todayN=isCur?ids.filter(id=>has(id,td)).length:null;
+  const withG=ids.filter(id=>goal(id)),met=withG.filter(id=>cnt(id)>=goal(id)).length;
   $('hKpis').innerHTML=`
+   <div class="kpi"><span>Objetivos cumplidos</span><b>${withG.length?`${met}/${withG.length}`:'—'}</b><small>${withG.length?'hábitos que llegaron a su objetivo':'todavía sin objetivos cargados'}</small></div>
    <div class="kpi"><span>Progreso del mes</span><b>${poss?Math.round(100*tot/poss):0}%</b><small>${tot} de ${poss} casillas</small></div>
    <div class="kpi"><span>Hoy</span><b>${isCur?`${todayN}/${ids.length}`:'—'}</b><small>${isCur?'hábitos cumplidos':'no es el mes actual'}</small></div>
    <div class="kpi"><span>Mejor hábito</span><b style="font-size:24px">${best?esc(DB.habits[best].n):'—'}</b><small>${best?`${cnt(best)} días`:''}</small></div>
@@ -777,14 +797,17 @@ function render(){
   // hoy
   if(isCur&&ids.length){
     $('hTodayBox').hidden=false;
-    $('hTodayBox').innerHTML=`<h2>Hoy · ${['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][now.getDay()]} ${td}</h2><ul>${ids.map(id=>`<li><label><input type="checkbox" data-today="${id}"${has(id,td)?' checked':''}><span>${esc(DB.habits[id].n)}<em>${esc(DB.habits[id].c)}</em></span></label></li>`).join('')}</ul>`;
+    $('hTodayBox').innerHTML=`<h2>Hoy · ${['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][now.getDay()]} ${td}</h2><ul>${ids.map(id=>`<li><label><input type="checkbox" data-today="${id}"${has(id,td)?' checked':''}><span>${esc(DB.habits[id].n)}<em>${cnt(id)} días${goal(id)?` · objetivo ${goal(id)}${cnt(id)>=goal(id)?' ✓':''}`:''}</em></span></label></li>`).join('')}</ul>`;
   }else $('hTodayBox').hidden=true;
 }
 function toggle(id,d,on){const mo=month(Y,M,true);const a=new Set(mo.checks[id]||[]);on?a.add(d):a.delete(d);mo.checks[id]=[...a].sort((x,y)=>x-y);save();render();}
 $('hTable').addEventListener('change',e=>{
   const tr=e.target.closest('tr[data-id]');if(!tr)return;const id=tr.dataset.id;
   if(e.target.dataset.d){toggle(id,+e.target.dataset.d,e.target.checked);return;}
-  const f=e.target.dataset.f;if(f){DB.habits[id][f]=e.target.value.trim()||DB.habits[id][f];save();render();}
+  const f=e.target.dataset.f;
+  if(f==='goal'){const mo=month(Y,M,true),N=dim(Y,M);let v=parseInt(e.target.value,10);mo.goals=mo.goals||{};
+    if(v>=1)mo.goals[id]=Math.min(v,N);else delete mo.goals[id];save();render();return;}
+  if(f){DB.habits[id][f]=e.target.value.trim()||DB.habits[id][f];save();render();}
 });
 $('hTable').addEventListener('click',e=>{
   const b=e.target.closest('[data-del]');if(!b)return;const tr=b.closest('tr');const id=tr.dataset.id;
