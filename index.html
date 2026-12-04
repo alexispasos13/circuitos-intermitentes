@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Circuitos Intermitentes</title>
-<meta name="description" content="Circuitos de entrenamiento intermitente con video y ficha técnica de cada ejercicio.">
+<title>Desarrollo Personal</title>
+<meta name="description" content="Hábitos diarios y circuitos de entrenamiento intermitente.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
@@ -25,6 +26,7 @@
   --warn:#F08A72; --q-f:#6EA7D4; --q-p:#F0793C; --q-c:#B592DE; --q-pl:#52B690; color-scheme:dark}}
 
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:15px;line-height:1.5}
 a{color:var(--accent)}
@@ -137,6 +139,75 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font
 th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
 th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);font-weight:600}
 footer{color:var(--ink-2);font-size:13px}
+/* barra superior y vistas */
+.topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.topin{max-width:1120px;margin:0 auto;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}
+.brand{font-family:var(--font-d);font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:.02em}
+.brand small{font:600 12px/1 var(--font-b);letter-spacing:.12em;color:var(--accent);margin-left:8px}
+.tabs{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:10px}
+.tabs a{text-decoration:none;color:var(--ink-2);font:600 15px/1 var(--font-b);padding:10px 16px;border-radius:8px}
+.tabs a[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.view{display:flex;flex-direction:column;gap:28px}
+/* hábitos */
+.hmonth{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hmonth h1{min-width:0}
+.navbtn{width:40px;height:40px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 20px/1 var(--font-b);cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.kpi span{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.kpi b{font-family:var(--font-d);font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.kpi small{color:var(--ink-2);font-size:13px}
+.today{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.today ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:8px}
+.today label{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:600}
+.today label:has(input:checked){background:var(--rest-soft);border-color:var(--rest)}
+.today input{width:22px;height:22px;accent-color:var(--rest);flex:none}
+.today em{font-style:normal;font-weight:500;font-size:12.5px;color:var(--ink-2);display:block}
+.hwrap{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+.ht{border-collapse:separate;border-spacing:0;font-size:13px;width:max-content;min-width:100%}
+.ht th,.ht td{padding:0;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.ht thead th{position:sticky;top:0;background:var(--surface);font-weight:600;color:var(--ink-2);padding:6px 0;font-size:11.5px;letter-spacing:.02em;text-transform:none}
+.ht thead th.day{width:30px}
+.ht thead th.day b{display:block;font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+.ht thead th.day.we b{color:var(--accent)}
+.ht .stk{position:sticky;left:0;z-index:2;background:var(--surface)}
+.ht tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--bg) 60%,var(--surface))}
+.ht tbody tr:nth-child(even) td.stk{background:color-mix(in srgb,var(--bg) 60%,var(--surface))}
+.ht td.num{width:34px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.ht td.name{text-align:left;padding:4px 8px 4px 4px}
+.ht td.name input{font:600 14px/1.2 var(--font-b);color:var(--ink);background:transparent;border:1px solid transparent;border-radius:6px;padding:6px 6px;width:170px}
+.ht td.name input:hover,.ht td.name input:focus{border-color:var(--line);outline:none;background:var(--surface)}
+.ht td.cat{padding:4px 8px;text-align:left}
+.ht td.cat select{font:500 12.5px/1.2 var(--font-b);color:var(--ink-2);background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 4px;max-width:180px}
+.ht td.d{width:30px;height:38px}
+.ht td.d input{width:18px;height:18px;margin:0;accent-color:var(--rest);cursor:pointer;vertical-align:middle}
+.ht .tcol{background:var(--work-soft)!important}
+.ht td.cnt{padding:0 10px;font-variant-numeric:tabular-nums;font-weight:600}
+.ht td.pct{padding:0 12px;min-width:150px}
+.pbar{display:flex;align-items:center;gap:8px}
+.pbar i{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden;display:block;min-width:80px}
+.pbar i s{display:block;height:100%;text-decoration:none}
+.pbar b{width:38px;text-align:right;font-variant-numeric:tabular-nums}
+.ht td.del button{border:0;background:transparent;color:var(--ink-2);font-size:18px;cursor:pointer;padding:6px 10px}
+.ht tfoot td{font-weight:600;color:var(--ink-2);font-size:12px;padding:8px 0;font-variant-numeric:tabular-nums}
+.ht tfoot td.stk{text-align:left;padding-left:10px}
+.hbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:10px;border-radius:3px;display:inline-block}
+.note{font-size:13px;color:var(--ink-2)}
+.acct{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:13.5px;color:var(--ink-2)}
+.acct .dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--line);margin-right:6px;vertical-align:middle}
+.acct[data-s="ok"] .dot{background:var(--rest)}
+.acct[data-s="busy"] .dot{background:#d9a400}
+.acct[data-s="err"] .dot{background:var(--warn)}
+.linkbtn{border:0;background:none;color:var(--accent);font:600 13.5px var(--font-b);cursor:pointer;padding:4px}
+.login{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px;max-width:460px}
+.login form{display:flex;flex-direction:column;gap:10px}
+.login label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.login input{font:500 16px var(--font-b);padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+.login .err{color:var(--warn);font-size:13.5px;margin:0;min-height:1em}
+
 
 @media (max-width:860px){.board{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){
@@ -147,7 +218,52 @@ footer{color:var(--ink-2);font-size:13px}
 </style>
 </head>
 <body>
+<nav class="topbar"><div class="topin">
+  <div class="brand">Desarrollo Personal<small>Tanque</small></div>
+  <div class="tabs" role="tablist">
+    <a href="#habitos" id="tab-habitos">Hábitos</a>
+    <a href="#entrenamiento" id="tab-entrenamiento">Entrenamiento</a>
+  </div>
+</div></nav>
 <div class="wrap">
+<div class="view" id="view-habitos">
+  <header class="sec">
+    <div class="eyebrow">Hábitos</div>
+    <div class="hmonth">
+      <button class="navbtn" id="hPrev" aria-label="Mes anterior">‹</button>
+      <h1 id="hTitle">Mes</h1>
+      <button class="navbtn" id="hNext" aria-label="Mes siguiente">›</button>
+      <button class="btn" id="hToday">Ir a hoy</button>
+    </div>
+    <div class="acct" id="acct" data-s="off"><span><span class="dot"></span><span id="acctMsg">Guardado solo en este aparato</span></span><button class="linkbtn" id="acctOut" hidden>Cerrar sesión</button></div>
+  </header>
+  <section class="login" id="loginBox" hidden>
+    <h2>Iniciar sesión</h2>
+    <p class="note" style="margin:0">Entrá con tu correo y contraseña para ver los mismos hábitos en el celular y en la compu. Se pide una sola vez en cada aparato.</p>
+    <form id="loginForm">
+      <label for="lgMail">Correo<input id="lgMail" type="email" autocomplete="email" required></label>
+      <label for="lgPass">Contraseña<input id="lgPass" type="password" autocomplete="current-password" required></label>
+      <p class="err" id="lgErr"></p>
+      <button class="btn primary" type="submit" id="lgBtn">Entrar</button>
+    </form>
+  </section>
+  <div class="kpis" id="hKpis"></div>
+  <section class="today" id="hTodayBox" aria-label="Hábitos de hoy"></section>
+  <section class="sec">
+    <div class="sechead"><h2>Registro del mes</h2>
+      <div class="legend"><span><i style="background:#ade872"></i>85 % o más</span><span><i style="background:#CCFF99"></i>más de 70 %</span><span><i style="background:#FFFFB3"></i>más de 50 %</span><span><i style="background:#FFCC99"></i>más de 25 %</span><span><i style="background:#FFB3B3"></i>menos de 25 %</span></div>
+    </div>
+    <div class="hwrap"><table class="ht" id="hTable"></table></div>
+    <div class="hbar">
+      <button class="btn primary" id="hAdd">+ Agregar hábito</button>
+      <button class="btn" id="hExport">Descargar copia</button>
+      <label class="btn" for="hImport" style="display:inline-block">Cargar copia</label>
+      <input type="file" id="hImport" accept="application/json" hidden>
+    </div>
+    <p class="note">Con la sesión iniciada, cada marca se guarda en la nube y aparece en todos tus aparatos. "Descargar copia" sirve como respaldo extra.</p>
+  </section>
+</div>
+<div class="view" id="view-entrenamiento">
   <header>
     <div class="eyebrow">Entrenamiento intermitente · Bajar de peso</div>
     <h1>Circuitos Intermitentes</h1>
@@ -239,6 +355,7 @@ footer{color:var(--ink-2);font-size:13px}
   </section>
 
   <footer>Basado en el método de circuito intermitente de Horacio Anselmi. Los videos son de YouTube y pertenecen a sus autores.</footer>
+</div>
 </div>
 
 <script>
@@ -566,6 +683,151 @@ document.querySelectorAll('.seg button').forEach(b=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&running)getWake();});
 buildAll();reset();
+})();
+</script>
+<script>
+(function(){
+const CATS=['Productividad y organización','Finanzas Personales','Bienestar Mental y Emocional','Higiene y Cuidado Personal','Relaciones y Entretenimiento','Desarrollo Personal','Salud Física'];
+const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const DOW=['D','L','M','M','J','V','S'];
+const KEY='dp-habitos-v1';
+const SEED_ENE=[["LEER","Bienestar Mental y Emocional",[0,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,1,1,1,1,0,1,1,1,1,0,0,0,0]],["MEDITAR","Bienestar Mental y Emocional",[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0]],["ESCRIBIR","Desarrollo Personal",[0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0]],["ENTRENAR","Salud Física",[0,0,0,0,1,1,1,1,1,1,0,1,0,1,0,0,0,1,1,0,0,0,0,0,0,1,0,1,0,0,0]],["2 FLEXIONES X DIA","Salud Física",[0,0,0,0,1,1,1,1,1,1,0,1,0,1,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0]],["COMER SALUDABLE","Salud Física",[0,0,0,0,1,0,1,1,1,1,0,1,0,1,1,1,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0]],["SIN JUEGOS CELU","Desarrollo Personal",[0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0]],["AGRADECER","Desarrollo Personal",[0,0,0,0,0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,1,0,1,1,0,0,0,0,0,0,0,0]]];
+const uid=()=>Math.random().toString(36).slice(2,9);
+function seed(){
+  const habits=SEED_ENE.map(([n,c])=>({id:uid(),n,c}));
+  const ene={habits:habits.map(h=>h.id),checks:{}};
+  SEED_ENE.forEach(([,,d],i)=>{ene.checks[habits[i].id]=d.map((v,j)=>v?j+1:0).filter(Boolean);});
+  const feb={habits:habits.map(h=>h.id),checks:{}};
+  return {habits:Object.fromEntries(habits.map(h=>[h.id,{n:h.n,c:h.c}])),months:{'2026-01':ene,'2026-02':feb}};
+}
+let DB;
+try{DB=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){DB=null;}
+if(!DB||!DB.months)DB=seed();
+const SB_URL='https://otqtndcbqlhnsvyuxpis.supabase.co',SB_KEY='sb_publishable_ViDbQqShz7K4TCaDH-ep2A_N2vaggA-';
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
+let user=null,pushT=null,pushing=false;
+const setDirty=v=>{try{v?localStorage.setItem(KEY+'-dirty','1'):localStorage.removeItem(KEY+'-dirty');}catch(e){}};
+const isDirty=()=>{try{return localStorage.getItem(KEY+'-dirty')==='1';}catch(e){return false;}};
+function status(s,msg){const a=document.getElementById('acct');a.dataset.s=s;document.getElementById('acctMsg').textContent=msg;}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}
+  if(user){setDirty(true);status('busy','Guardando…');clearTimeout(pushT);pushT=setTimeout(push,700);}};
+async function push(){
+  if(!user||!sb)return;pushing=true;
+  const {error}=await sb.from('habitos').upsert({user_id:user.id,data:DB,updated_at:new Date().toISOString()});
+  pushing=false;
+  if(error){status('err','No se pudo guardar en la nube. Queda en este aparato y se reintenta.');setTimeout(push,8000);}
+  else{setDirty(false);status('ok',`Guardado en la nube · ${user.email}`);}
+}
+async function pull(){
+  if(!user||!sb||pushing||pushT&&isDirty())return;
+  if(isDirty()){await push();return;}
+  status('busy','Actualizando…');
+  const {data,error}=await sb.from('habitos').select('data').eq('user_id',user.id).maybeSingle();
+  if(error){status('err','Sin conexión con la nube. Se guarda en este aparato.');return;}
+  if(data&&data.data&&data.data.months){DB=data.data;try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}render();status('ok',`Guardado en la nube · ${user.email}`);}
+  else{await push();}
+}
+const now=new Date();
+let Y=now.getFullYear(),M=now.getMonth();
+const mkey=(y,m)=>`${y}-${String(m+1).padStart(2,'0')}`;
+const dim=(y,m)=>new Date(y,m+1,0).getDate();
+function month(y,m,create){
+  const k=mkey(y,m);
+  if(!DB.months[k]&&create){
+    const prev=Object.keys(DB.months).filter(x=>x<k).sort().pop()||Object.keys(DB.months).sort().pop();
+    DB.months[k]={habits:prev?[...DB.months[prev].habits]:[],checks:{}};save();
+  }
+  return DB.months[k];
+}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function color(p){return p>=.85?'#ade872':p>.70?'#CCFF99':p>.50?'#FFFFB3':p>.25?'#FFCC99':'#FFB3B3';}
+function render(){
+  const mo=month(Y,M,true),N=dim(Y,M);
+  const isCur=Y===now.getFullYear()&&M===now.getMonth(),td=now.getDate();
+  $('hTitle').textContent=`${MES[M]} ${Y}`;
+  const ids=mo.habits.filter(id=>DB.habits[id]);
+  const cnt=id=>(mo.checks[id]||[]).filter(d=>d<=N).length;
+  const has=(id,d)=>(mo.checks[id]||[]).includes(d);
+  // tabla
+  let h='<thead><tr><th class="stk" colspan="2" style="text-align:left;padding-left:10px">Hábito</th><th>Categoría</th>';
+  for(let d=1;d<=N;d++){const w=new Date(Y,M,d).getDay();h+=`<th class="day${w===0||w===6?' we':''}${isCur&&d===td?' tcol':''}">${DOW[w]}<b>${d}</b></th>`;}
+  h+='<th>Completadas</th><th style="text-align:left;padding-left:12px">Progreso</th><th></th></tr></thead><tbody>';
+  ids.forEach((id,i)=>{const H=DB.habits[id],c=cnt(id),p=c/N;
+    h+=`<tr data-id="${id}"><td class="num stk">${i+1}</td><td class="name stk" style="left:34px"><input value="${esc(H.n)}" aria-label="Nombre del hábito ${i+1}" data-f="n"></td>
+    <td class="cat"><select data-f="c" aria-label="Categoría">${CATS.map(x=>`<option${x===H.c?' selected':''}>${x}</option>`).join('')}</select></td>`;
+    for(let d=1;d<=N;d++)h+=`<td class="d${isCur&&d===td?' tcol':''}"><input type="checkbox" data-d="${d}"${has(id,d)?' checked':''} aria-label="${esc(H.n)} día ${d}"></td>`;
+    h+=`<td class="cnt">${String(c).padStart(2,'0')}/${N}</td><td class="pct"><div class="pbar"><i><s style="width:${(p*100).toFixed(1)}%;background:${color(p)}"></s></i><b>${Math.round(p*100)}%</b></div></td>
+    <td class="del"><button data-del aria-label="Quitar hábito">×</button></td></tr>`;});
+  h+='</tbody><tfoot><tr><td class="stk" colspan="2">Cumplidos por día</td><td></td>';
+  for(let d=1;d<=N;d++){const n=ids.filter(id=>has(id,d)).length;h+=`<td class="${isCur&&d===td?'tcol':''}">${n||''}</td>`;}
+  h+='<td colspan="3"></td></tr></tfoot>';
+  $('hTable').innerHTML=h;
+  // kpis
+  const tot=ids.reduce((a,id)=>a+cnt(id),0),poss=ids.length*N;
+  let best=ids.slice().sort((a,b)=>cnt(b)-cnt(a))[0];if(best&&!cnt(best))best=null;
+  let streak=0;
+  if(isCur){for(let d=td;d>=1;d--){if(ids.length&&ids.some(id=>has(id,d)))streak++;else if(d===td)continue;else break;}}
+  const todayN=isCur?ids.filter(id=>has(id,td)).length:null;
+  $('hKpis').innerHTML=`
+   <div class="kpi"><span>Progreso del mes</span><b>${poss?Math.round(100*tot/poss):0}%</b><small>${tot} de ${poss} casillas</small></div>
+   <div class="kpi"><span>Hoy</span><b>${isCur?`${todayN}/${ids.length}`:'—'}</b><small>${isCur?'hábitos cumplidos':'no es el mes actual'}</small></div>
+   <div class="kpi"><span>Mejor hábito</span><b style="font-size:24px">${best?esc(DB.habits[best].n):'—'}</b><small>${best?`${cnt(best)} días`:''}</small></div>
+   <div class="kpi"><span>Racha</span><b>${isCur?streak:'—'}</b><small>días seguidos con al menos un hábito</small></div>`;
+  // hoy
+  if(isCur&&ids.length){
+    $('hTodayBox').hidden=false;
+    $('hTodayBox').innerHTML=`<h2>Hoy · ${['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][now.getDay()]} ${td}</h2><ul>${ids.map(id=>`<li><label><input type="checkbox" data-today="${id}"${has(id,td)?' checked':''}><span>${esc(DB.habits[id].n)}<em>${esc(DB.habits[id].c)}</em></span></label></li>`).join('')}</ul>`;
+  }else $('hTodayBox').hidden=true;
+}
+function toggle(id,d,on){const mo=month(Y,M,true);const a=new Set(mo.checks[id]||[]);on?a.add(d):a.delete(d);mo.checks[id]=[...a].sort((x,y)=>x-y);save();render();}
+$('hTable').addEventListener('change',e=>{
+  const tr=e.target.closest('tr[data-id]');if(!tr)return;const id=tr.dataset.id;
+  if(e.target.dataset.d){toggle(id,+e.target.dataset.d,e.target.checked);return;}
+  const f=e.target.dataset.f;if(f){DB.habits[id][f]=e.target.value.trim()||DB.habits[id][f];save();render();}
+});
+$('hTable').addEventListener('click',e=>{
+  const b=e.target.closest('[data-del]');if(!b)return;const tr=b.closest('tr');const id=tr.dataset.id;
+  if(b.dataset.confirm){const mo=month(Y,M,true);mo.habits=mo.habits.filter(x=>x!==id);save();render();return;}
+  b.dataset.confirm='1';b.textContent='¿Quitar?';b.style.color='var(--warn)';b.style.fontSize='13px';
+  setTimeout(()=>{if(b.isConnected){delete b.dataset.confirm;b.textContent='×';b.style.color='';b.style.fontSize='';}},3000);
+});
+$('hTodayBox').addEventListener('change',e=>{const id=e.target.dataset.today;if(id)toggle(id,now.getDate(),e.target.checked);});
+$('hAdd').addEventListener('click',()=>{const id=uid();DB.habits[id]={n:'NUEVO HÁBITO',c:CATS[5]};month(Y,M,true).habits.push(id);save();render();
+  const inp=document.querySelector(`tr[data-id="${id}"] td.name input`);if(inp){inp.focus();inp.select();}});
+$('hPrev').addEventListener('click',()=>{M--;if(M<0){M=11;Y--;}render();});
+$('hNext').addEventListener('click',()=>{M++;if(M>11){M=0;Y++;}render();});
+$('hToday').addEventListener('click',()=>{Y=now.getFullYear();M=now.getMonth();render();});
+$('hExport').addEventListener('click',()=>{const b=new Blob([JSON.stringify(DB,null,1)],{type:'application/json'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=`habitos-${mkey(now.getFullYear(),now.getMonth())}.json`;document.body.appendChild(a);a.click();a.remove();});
+$('hImport').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(d&&d.months&&d.habits){DB=d;save();render();}}catch(err){}};r.readAsText(f);e.target.value='';});
+// vistas
+function show(){const v=location.hash==='#entrenamiento'?'entrenamiento':'habitos';
+  $('view-habitos').hidden=v!=='habitos';$('view-entrenamiento').hidden=v!=='entrenamiento';
+  ['habitos','entrenamiento'].forEach(x=>{const t=$('tab-'+x);if(x===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});
+  window.scrollTo(0,0);}
+window.addEventListener('hashchange',show);show();
+render();
+function onUser(u){
+  user=u;
+  document.getElementById('loginBox').hidden=!!u||!sb;
+  document.getElementById('acctOut').hidden=!u;
+  if(u)pull();else status('off',sb?'Sin sesión: guardado solo en este aparato':'Guardado solo en este aparato');
+}
+if(sb){
+  sb.auth.getSession().then(({data})=>onUser(data.session?data.session.user:null));
+  sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT')onUser(ses?ses.user:null);});
+  document.getElementById('loginForm').addEventListener('submit',async e=>{
+    e.preventDefault();const b=document.getElementById('lgBtn'),er=document.getElementById('lgErr');
+    b.disabled=true;b.textContent='Entrando…';er.textContent='';
+    const {error}=await sb.auth.signInWithPassword({email:document.getElementById('lgMail').value.trim(),password:document.getElementById('lgPass').value});
+    b.disabled=false;b.textContent='Entrar';
+    if(error)er.textContent=/invalid/i.test(error.message)?'Correo o contraseña incorrectos.':'No se pudo entrar. Revisá la conexión e intentá de nuevo.';
+  });
+  document.getElementById('acctOut').addEventListener('click',()=>sb.auth.signOut());
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull();});
+}else onUser(null);
 })();
 </script>
 </body>
