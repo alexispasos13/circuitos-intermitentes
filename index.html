@@ -6,6 +6,7 @@
 <title>Desarrollo Personal</title>
 <meta name="description" content="Hábitos diarios y circuitos de entrenamiento intermitente.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://www.youtube.com/iframe_api" async></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
@@ -56,7 +57,7 @@ h3{font-size:22px;font-weight:700;line-height:1.1}
 .stagebox{width:100%;max-width:460px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
 .stagebox img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;background:var(--line)}
 .svid{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}
-.svid iframe,.svid img{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;pointer-events:none}
+.svid iframe,.svid img,.svid #ytStage{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;pointer-events:none}
 .stagebox .big{font-family:var(--font-d);font-size:32px;font-weight:800;text-transform:uppercase;line-height:1}
 .tinfo{padding:20px 22px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .phase{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
@@ -373,7 +374,7 @@ footer{color:var(--ink-2);font-size:13px}
 (function(){
 const Q={F:['Fuerza','q-f'],P:['Potencia','q-p'],C:['Coordinación','q-c'],PL:['Pliometría','q-pl']};
 const LIB={
- goblet:{n:'Sentadilla goblet',v:'5HHITKuLxUs',gear:'1 mancuerna al pecho',
+ goblet:{s:26,n:'Sentadilla goblet',v:'5HHITKuLxUs',gear:'1 mancuerna al pecho',
   pos:'Pies al ancho de hombros, puntas apenas hacia afuera. Mancuerna vertical pegada al pecho, tomada por una punta con las dos manos.',
   ej:['Llevá la cadera hacia atrás y abajo, como para sentarte.','Bajá hasta que los muslos queden paralelos al piso (o lo que permita la espalda recta).','Subí rápido empujando el piso con todo el pie.'],
   clave:['Pecho alto y espalda recta en todo el recorrido.','Rodillas siguen la línea de la punta de los pies.','Talones siempre apoyados.'],
@@ -428,11 +429,6 @@ const LIB={
   ej:['Llevá un talón hacia la cola, rápido.','Alterná las piernas como trotando en el lugar.','Los brazos acompañan el ritmo.'],
   clave:['Rodillas apuntando al piso, no hacia adelante.','Apoyo en la punta de los pies.'],
   err:['Inclinar el tronco hacia adelante.','Pisar con todo el pie y hacer ruido.'],facil:'Más lento, caminando en el lugar.'},
- jsq:{n:'Sentadilla con salto bajo',v:'BH9MwzEPJqQ',gear:'Sin peso',
-  pos:'Pies al ancho de hombros, brazos adelante o al pecho.',
-  ej:['Bajá a media sentadilla (no tan profunda).','Saltá hacia arriba estirando todo el cuerpo.','Caé suave en la punta del pie y bajá directo a la siguiente.'],
-  clave:['Salto bajo: pocos centímetros alcanzan.','Caída silenciosa, rodillas flexionadas.','Rodillas alineadas con los pies al caer.'],
-  err:['Caer con las piernas rectas o sobre los talones.','Rodillas que se cierran al aterrizar.'],facil:'Sentadilla rápida subiendo en puntas de pie, sin despegar.'},
  pogo:{n:'Saltos de tobillo',v:'zKqcL6HSTE4',gear:'Sin material',
   pos:'De pie, pies al ancho de cadera, rodillas casi estiradas.',
   ej:['Saltá rebotando solo con los tobillos.','Contacto con el piso muy corto, como un resorte.','Saltos chicos y rápidos.'],
@@ -443,7 +439,7 @@ const LIB={
   ej:['Saltá hacia adelante pasando la línea.','Saltá hacia atrás volviendo al lugar.','Saltos cortos, rápidos y continuos.'],
   clave:['Distancia corta: 20 a 30 cm alcanzan.','Caída suave en la punta del pie.'],
   err:['Saltos largos que hacen perder el ritmo.','Caer sobre los talones.'],facil:'Pasos rápidos adelante y atrás, sin salto.'},
- latjump:{n:'Saltos laterales',v:'t5sElAKNq6g',gear:'Sin material',
+ latjump:{n:'Saltos laterales',v:'WRORivYreOw',gear:'Sin material',
   pos:'Pies juntos, rodillas semiflexionadas. Imaginá una línea al costado.',
   ej:['Saltá de costado pasando la línea.','Saltá de vuelta al otro lado.','Continuo y rápido, con poca altura.'],
   clave:['Caída en la punta del pie, rodillas flexionadas.','Tronco quieto y mirada al frente.'],
@@ -453,7 +449,7 @@ const LIB={
   ej:['Saltá de costado hacia la otra pierna.','Caé en una sola pierna y frená.','La otra pierna cruza atrás y repetís hacia el otro lado.'],
   clave:['Salto corto y caída controlada.','Rodilla de apoyo alineada con el pie.'],
   err:['Saltar lejos y perder el equilibrio.','Caer con la rodilla hacia adentro.'],facil:'Paso lateral largo en vez de salto, apoyando el otro pie.'},
- push:{n:'Flexiones de brazos',v:'e_EKkqoHxns',gear:'En la colchoneta',
+ push:{s:41,n:'Flexiones de brazos',v:'e_EKkqoHxns',gear:'En la colchoneta',
   pos:'Manos apoyadas un poco más abiertas que los hombros. Cuerpo en línea recta de cabeza a talones (o a rodillas).',
   ej:['Bajá el pecho doblando los codos hasta quedar cerca del piso.','Empujá fuerte hasta estirar los brazos.','Mantené la línea del cuerpo todo el tiempo.'],
   clave:['Codos a 45° del cuerpo, no abiertos en cruz.','Abdomen y glúteos apretados: la cadera no cae.'],
@@ -468,7 +464,7 @@ const LIB={
   ej:['Empujá las mancuernas hacia arriba hasta estirar los brazos.','Arriba quedan sobre la cabeza, un poco juntas.','Bajá controlado hasta los hombros.'],
   clave:['Abdomen y glúteos firmes.','No arquear la zona lumbar.'],
   err:['Echar el tronco hacia atrás para empujar.','Bajar de golpe.'],facil:'Una mancuerna por vez.'},
- pushpress:{n:'Empuje de hombros con piernas',v:'K5koyACAy4I',gear:'2 mancuernas',
+ pushpress:{s:7,n:'Empuje de hombros con piernas',v:'K5koyACAy4I',gear:'2 mancuernas',
   pos:'De pie, pies al ancho de cadera. Mancuernas apoyadas en los hombros.',
   ej:['Flexioná apenas las rodillas (un cuarto de sentadilla).','Estirá las piernas de golpe y usá ese impulso para subir las mancuernas.','Terminá con los brazos estirados arriba y bajá controlado a los hombros.'],
   clave:['El impulso sale de las piernas: los brazos terminan el movimiento.','Flexión de rodillas corta y rápida.'],
@@ -478,7 +474,7 @@ const LIB={
   ej:['Bajá a sentadilla con las mancuernas en los hombros.','Subí rápido y usá ese impulso para empujar las mancuernas arriba.','Bajá las mancuernas a los hombros mientras bajás a la siguiente sentadilla.'],
   clave:['Un solo movimiento continuo: piernas y brazos coordinados.','Codos al frente en la sentadilla.'],
   err:['Hacer dos ejercicios separados.','Arquear la espalda arriba.'],facil:'Una sola mancuerna con las dos manos.'},
- mc:{n:'Escaladores',v:'XWlDAy4_Dvw',gear:'Colchoneta',
+ mc:{s:7,n:'Escaladores',v:'XWlDAy4_Dvw',gear:'Colchoneta',
   pos:'Plancha alta: manos debajo de los hombros, cuerpo recto.',
   ej:['Llevá una rodilla hacia el pecho.','Volvela atrás mientras traés la otra.','Alterná rápido, como si corrieras.'],
   clave:['Hombros encima de las manos.','Cadera a la altura del cuerpo.'],
@@ -498,11 +494,11 @@ const LIB={
   ej:['Agachate y apoyá las manos en la colchoneta.','Llevá los pies atrás (de a uno o juntos) hasta quedar en plancha.','Volvé los pies a las manos, parate y hacé un salto bajo con brazos arriba.'],
   clave:['En la plancha el cuerpo queda recto.','Caída del salto suave, en puntas.'],
   err:['Dejar caer la cadera en la plancha.','Arquear la espalda al volver.'],facil:'Sin salto final, y los pies atrás de a uno.'},
- row:{n:'Remo inclinado',v:'5QRKfTbL-Dk',gear:'2 mancuernas',
-  pos:'Rodillas apenas flexionadas, cadera atrás y tronco inclinado unos 45°. Mancuernas colgando debajo de los hombros.',
-  ej:['Llevá los codos hacia atrás, pegados al cuerpo.','Subí las mancuernas hasta la cintura y juntá los omóplatos.','Bajá controlado hasta estirar los brazos.'],
-  clave:['Espalda recta y quieta todo el tiempo.','Mirada al piso, un poco adelante.'],
-  err:['Redondear la espalda.','Tirar con impulso del tronco.'],facil:'Remo a una mano con apoyo en el muslo.'},
+ row:{n:'Remo al mentón',v:'AKZaQlgaguQ',gear:'2 mancuernas · de pie',
+  pos:'De pie, pies al ancho de cadera, rodillas apenas flexionadas. Mancuernas al frente de los muslos, palmas hacia vos.',
+  ej:['Subí las mancuernas pegadas al cuerpo llevando los codos hacia arriba y afuera.','Pará cuando las manos lleguen a la altura del pecho.','Bajá controlado hasta estirar los brazos.'],
+  clave:['Los codos siempre más altos que las manos.','Espalda derecha y abdomen firme, sin balancearte.'],
+  err:['Subir las manos por encima del pecho (carga el hombro).','Tirar con impulso del cuerpo.'],facil:'Una mancuerna con las dos manos, o menos recorrido.'},
  row1:{n:'Remo a una mano',v:'Vvnw0EYAlgc',gear:'1 mancuerna · mano libre en el muslo',
   pos:'Pierna izquierda adelante flexionada, derecha atrás. Mano izquierda apoyada en el muslo de adelante, tronco inclinado. Mancuerna en la mano derecha.',
   ej:['Llevá el codo hacia atrás y arriba, pegado al cuerpo.','La mancuerna llega a la cintura.','Bajá controlado. Cambiá de lado en cada vuelta.'],
@@ -537,17 +533,17 @@ const LIB={
 const STN=[['Estación 1 · Antigravitatoria','Piernas y cadera'],['Estación 2 · Empuje','Pecho, hombros y brazos'],['Estación 3 · Tracción','Espalda']];
 const QK=['F','P','C','PL'];
 const CIRC=[
- [['goblet','swing','skip','jsq'],['push','pushpress','mc','latjump'],['row','clean','shuffle','pogo']],
+ [['goblet','swing','skip','fbjump'],['push','pushpress','mc','latjump'],['row','clean','shuffle','pogo']],
  [['rlunge','kdrive','jacks','pogo'],['fpress','thr','taps','burp'],['row1','hpull','chop','skater']],
- [['sq2','swing','taloneo','fbjump'],['press','pushpress','punch','latjump'],['pull','clean','shuffle','jsq']],
+ [['sq2','swing','taloneo','fbjump'],['press','pushpress','punch','latjump'],['pull','clean','shuffle','pogo']],
  [['rdl','kdrive','skip','skater'],['push','thr','mc','pogo'],['row','hpull','chop','fbjump']],
- [['sumo','swing','jacks','jsq'],['fpress','pushpress','taps','latjump'],['row1','clean','shuffle','burp']],
+ [['sumo','swing','jacks','pogo'],['fpress','pushpress','taps','latjump'],['row1','clean','shuffle','burp']],
  [['flunge','kdrive','skip','pogo'],['press','thr','punch','skater'],['pull','hpull','chop','fbjump']],
- [['goblet','swing','taloneo','latjump'],['push','pushpress','taps','burp'],['row','clean','shuffle','jsq']],
+ [['goblet','swing','taloneo','latjump'],['push','pushpress','taps','burp'],['row','clean','shuffle','pogo']],
  [['rlunge','swing','jacks','fbjump'],['fpress','thr','mc','pogo'],['row1','hpull','chop','skater']],
- [['sq2','kdrive','skip','jsq'],['press','pushpress','punch','latjump'],['pull','clean','shuffle','pogo']],
+ [['sq2','kdrive','skip','fbjump'],['press','pushpress','punch','latjump'],['pull','clean','shuffle','pogo']],
  [['rdl','swing','taloneo','skater'],['push','thr','taps','fbjump'],['row','hpull','chop','burp']],
- [['sumo','kdrive','jacks','pogo'],['fpress','pushpress','mc','latjump'],['row1','clean','shuffle','jsq']]
+ [['sumo','kdrive','jacks','pogo'],['fpress','pushpress','mc','latjump'],['row1','clean','shuffle','fbjump']]
 ];
 const ROUNDS={30:2,20:2,10:3};
 const thumb=id=>`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
@@ -579,7 +575,7 @@ function buildStations(){
       <div class="gear">${ex.gear}</div>${techHTML(ex)}
       <div class="vnote">Video de YouTube · <a href="https://www.youtube.com/watch?v=${ex.v}" target="_blank" rel="noopener">abrir en YouTube</a></div></div>`;
       c.querySelector('.vid button').addEventListener('click',e=>{
-        e.currentTarget.parentElement.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${ex.v}?autoplay=1&rel=0&playsinline=1" title="${ex.n}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+        e.currentTarget.parentElement.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${ex.v}?autoplay=1&rel=0&playsinline=1&start=${ex.s||0}" title="${ex.n}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
       });
       g.appendChild(c);
     });
@@ -616,7 +612,18 @@ function buildPhases(){
 const mmss=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return s>=60?mmss(s):String(s);};
 function nextName(i){for(let j=i+1;j<phases.length;j++){if(phases[j].k!=='rest')return phases[j].name;}return 'Fin';}
-let stageVid='';
+let stageVid='',ytP=null,ytT=null;
+function killYT(){clearInterval(ytT);ytT=null;try{ytP&&ytP.destroy();}catch(e){}ytP=null;}
+function mountYT(id,st,title,src){
+  const el=document.getElementById('ytStage');if(!el)return;
+  if(window.YT&&YT.Player){
+    ytP=new YT.Player(el,{videoId:id,host:'https://www.youtube-nocookie.com',
+      playerVars:{autoplay:1,mute:1,controls:0,start:st,playsinline:1,rel:0,modestbranding:1,disablekb:1},
+      events:{onReady:e=>{e.target.mute();e.target.seekTo(st,true);e.target.playVideo();},
+              onStateChange:e=>{if(e.data===0){e.target.seekTo(st,true);e.target.playVideo();}}}});
+    ytT=setInterval(()=>{try{if(ytP&&ytP.getCurrentTime&&ytP.getCurrentTime()>st+12)ytP.seekTo(st,true);}catch(e){}},400);
+  }else{el.outerHTML=`<iframe src="${src}&start=${st}" title="${title}" allow="autoplay; encrypted-media" tabindex="-1"></iframe>`;}
+}
 function stageSet(p){
   const b=$('stageBox');
   if(!p){stageVid='';b.innerHTML='<div class="big">Sesión completa</div>';return;}
@@ -629,7 +636,9 @@ function stageSet(p){
     const src=running
       ?`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&loop=1&playlist=${id}&rel=0&playsinline=1&modestbranding=1`
       :null;
-    b.innerHTML=`<div class="svid">${src?`<iframe src="${src}" title="${p.it.ex.n}" allow="autoplay; encrypted-media" tabindex="-1"></iframe>`:`<img src="${thumb(id)}" alt="">`}</div><div class="big" id="stageBig">${big}</div>`;
+    killYT();
+    b.innerHTML=`<div class="svid">${src?`<div id="ytStage"></div>`:`<img src="${thumb(id)}" alt="">`}</div><div class="big" id="stageBig">${big}</div>`;
+    if(src)mountYT(id,p.it.ex.s||0,p.it.ex.n,src);
   }else{const el=$('stageBig');if(el)el.textContent=big;}
 }
 function render(){
@@ -675,7 +684,7 @@ function tick(){
   if(remain<=0)setPhase(idx+1);else render();
 }
 setInterval(tick,100);
-function reset(){running=false;stageVid='';phases=buildPhases();$('tStart').textContent='Iniciar';setPhase(0);$('tPhase').textContent='Listo para empezar';releaseWake();}
+function reset(){running=false;stageVid='';killYT();phases=buildPhases();$('tStart').textContent='Iniciar';setPhase(0);$('tPhase').textContent='Listo para empezar';releaseWake();}
 $('tStart').addEventListener('click',()=>{
   if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){ac=null;}}
   if(ac&&ac.state==='suspended')ac.resume();
